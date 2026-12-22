@@ -30,9 +30,75 @@ const fresh = () => ({
   charts: {},
 });
 
+
+function AutoDemo({ startPrice }) {
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const entry = startPrice > 0 ? startPrice : 97000;
+  const buyUsd = 100, buyFee = buyUsd * FEE, qty = (buyUsd - buyFee) / entry;
+  const dip = entry * 0.98, rise = entry * 1.06;
+  const sellGross = qty * rise, sellFee = sellGross * FEE, sellBack = sellGross - sellFee;
+  const profit = sellBack - buyUsd;
+  const stop = entry * 0.95, target = entry * 1.10;
+  const prices = [entry, entry, entry, entry, entry, dip, rise, rise, rise, rise, rise];
+  const cash = step < 4 ? 10000 : step < 7 ? 9900 : 9900 + sellBack;
+  const own = step >= 4 && step < 7;
+  const steps = [
+    ["👋 Watch me trade", "I am the Auto Demo. I will do one small trade by myself, step by step. You only watch and learn. All money is fake."],
+    ["1️⃣ I choose a coin", "I choose Bitcoin (BTC). It is a well-known coin. Beginners start with well-known coins, not unknown coins."],
+    ["2️⃣ I look at the price", `Bitcoin price now is about ${priceFmt(entry)}. I look at the chart first. I do not rush. I make a plan before I buy.`],
+    ["3️⃣ I make my plan", `Plan: buy only $100 fake. Stop loss ${priceFmt(stop)} protects me if price falls. Target ${priceFmt(target)} if price rises. Small money, small risk.`],
+    ["4️⃣ I buy $100 of Bitcoin", `Buy done! $100 fake cash is gone, now I own ${qty.toFixed(6)} BTC. Fee was only ${money(buyFee)}. Fake cash left: $9,900.`],
+    ["5️⃣ Price moves down a little", `Simulated price move (practice only, not live): price falls to ${priceFmt(dip)}. I do not panic. My stop loss is below, so I wait.`],
+    ["6️⃣ Price moves up", `Simulated price move (practice only, not live): price rises to ${priceFmt(rise)}. My coin is now worth about ${money(qty * rise)}. Good — time to sell and take profit.`],
+    ["7️⃣ I sell my Bitcoin", `Sell done! I get back ${money(sellBack)} fake cash. Fee was ${money(sellFee)}. I own no Bitcoin now.`],
+    ["8️⃣ Profit or loss?", `I started this trade with $100 and got back ${money(sellBack)}. Profit = ${money(profit)} fake. Remember: price can also go down. Profit is never guaranteed.`],
+    ["9️⃣ I write in my journal", "Journal: Bought BTC $100 fake. Plan: stop loss and target set. Sold after price rose. Lesson: small size, plan first, do not panic."],
+    ["🎉 Demo finished!", "That is trading: choose coin, plan, buy small, watch price, sell, write journal. Now tap Trade below and try yourself with fake money."],
+  ];
+  const last = steps.length - 1;
+  useEffect(() => {
+    if (!playing) return;
+    if (step >= last) { setPlaying(false); return; }
+    const t = setTimeout(() => setStep(x => Math.min(last, x + 1)), 4200);
+    return () => clearTimeout(t);
+  }, [playing, step, last]);
+  const bars = [entry * 0.97, entry * 0.985, entry, dip, entry * 1.02, rise];
+  const shownBars = step < 2 ? bars.slice(0, 3) : step < 5 ? bars.slice(0, 3) : step === 5 ? bars.slice(0, 4) : bars;
+  const minB = Math.min(...bars), maxB = Math.max(...bars);
+  return (
+    <section className="card auto" aria-label="Auto Demo">
+      <h2>▶ Auto Demo — watch and learn</h2>
+      <p className="muted">The app trades by itself with fake money. You watch each step.</p>
+      <div className="auto-screen">
+        <div className="auto-step">{steps[step][0]}</div>
+        <p className="auto-text">{steps[step][1]}</p>
+        <div className="auto-bars" aria-hidden="true">
+          {shownBars.map((b, i) => <div key={i} className="auto-bar" style={{ height: `${30 + ((b - minB) / (maxB - minB || 1)) * 70}px` }} />)}
+        </div>
+        <div className="grid">
+          <div className="stat"><span className="muted small">BTC price (simulated in demo)</span><b>{priceFmt(prices[step])}</b></div>
+          <div className="stat"><span className="muted small">Fake cash</span><b>{money(cash)}</b></div>
+          <div className="stat"><span className="muted small">You own</span><b>{own ? `${qty.toFixed(6)} BTC` : "No coin"}</b></div>
+          <div className="stat"><span className="muted small">Step</span><b>{step + 1} / {steps.length}</b></div>
+        </div>
+        <div className="auto-progress"><div style={{ width: `${((step + 1) / steps.length) * 100}%` }} /></div>
+      </div>
+      <div className="row" style={{ marginTop: 12 }}>
+        <button className="btn green auto-big" onClick={() => { if (step >= last) setStep(0); setPlaying(!playing); }}>{playing ? "⏸ Pause" : step >= last ? "▶ Play again" : "▶ Play Auto Demo"}</button>
+        <button className="btn ghost auto-big" onClick={() => { setStep(0); setPlaying(false); }}>↺ Restart</button>
+      </div>
+      <div className="row" style={{ marginTop: 10 }}>
+        <button className="btn ghost" disabled={step === 0} onClick={() => { setPlaying(false); setStep(Math.max(0, step - 1)); }}>⬅ Back step</button>
+        <button className="btn ghost" disabled={step >= last} onClick={() => { setPlaying(false); setStep(Math.min(last, step + 1)); }}>Next step ➡</button>
+      </div>
+    </section>
+  );
+}
+
 export default function DemoApp() {
   const [s, setS] = useState(fresh);
-  const [tab, setTab] = useState("trade");
+  const [tab, setTab] = useState("auto");
   const [coin, setCoin] = useState("BTC");
   const [amount, setAmount] = useState("100");
   const [sellPct, setSellPct] = useState("50");
@@ -202,6 +268,7 @@ export default function DemoApp() {
         <div className="gold" style={{ fontWeight: 900 }}>📈 CRYPTO DEMO PRACTICE</div>
         <h1>Fake money.<br />Real learning.</h1>
         <p className="muted">Practice spot trading with <b>$10,000 fake money</b>. No real money can be gained or lost. By <b>Garang Gong Guet Garang</b>.</p>
+        <button className="btn green auto-big" style={{marginBottom:10}} onClick={() => { setTab("auto"); setTimeout(()=>document.getElementById("auto-demo")?.scrollIntoView({behavior:"smooth"}),50); }}>▶ Auto Demo — watch and learn</button>
         <div className="row">
           <button className="btn" onClick={prepareOffline}>⬇ Prepare for offline</button>
           <button className="btn ghost" onClick={() => refreshPrices(true)}>↻ Refresh prices</button>
@@ -222,6 +289,8 @@ export default function DemoApp() {
         <div className="stat"><span className="muted small">Profit / loss</span><b className={equity >= 10000 ? "up" : "down"}>{money(equity - 10000)}</b></div>
         <div className="stat"><span className="muted small">Trades / wins</span><b>{s.trades.length} / {wins}</b></div>
       </section>
+
+      {tab === "auto" && <div id="auto-demo"><AutoDemo startPrice={s.prices.BTC} /></div>}
 
       {tab === "trade" && <>
         <section className="card">
@@ -294,6 +363,7 @@ export default function DemoApp() {
       </footer>
 
       <nav className="tabs">
+        <button className={tab === "auto" ? "on" : ""} onClick={() => setTab("auto")}>▶ Auto Demo</button>
         <button className={tab === "trade" ? "on" : ""} onClick={() => setTab("trade")}>📈 Trade</button>
         <button className={tab === "journal" ? "on" : ""} onClick={() => setTab("journal")}>📓 Journal</button>
         <button className={tab === "learn" ? "on" : ""} onClick={() => setTab("learn")}>🛡 Learn</button>
