@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.netlify.crypto_demo_practice.twa",
+    "sha256_cert_fingerprints": ["FC:66:0B:FB:FD:A2:DF:95:E8:22:CA:71:90:2B:E9:15:D6:7E:DE:B2:49:D8:09:5C:74:C4:3F:A2:96:88:A9:7E"]
+  }
+}]
