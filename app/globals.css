@@ -1,0 +1,30 @@
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:#07111f;color:#eef4ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:#f5c451}button,input,select,textarea{font:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 90px}
+.hero{background:linear-gradient(135deg,#0b2a4a,#07111f 60%);border:1px solid #1d3a5f;border-radius:20px;padding:22px 18px;margin:10px 0}
+.hero h1{margin:4px 0 8px;font-size:clamp(28px,7vw,46px);line-height:1.05}
+.gold{color:#f5c451}.muted{color:#a9bcd6}.small{font-size:13px}
+.card{background:#0c1a2e;border:1px solid #1d3a5f;border-radius:16px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#0a1626;border:1px solid #1d3a5f;border-radius:14px;padding:12px}
+.stat b{font-size:20px;display:block;margin-top:4px}
+.coin{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:#0a1626;color:#eef4ff;border:1px solid #1d3a5f;border-radius:14px;padding:13px;margin:7px 0;cursor:pointer}
+.coin.sel{border-color:#f5c451;background:#12263f}
+.up{color:#39d98a}.down{color:#ff6b6b}
+.btn{background:#f5c451;color:#14100a;border:0;border-radius:12px;padding:13px 16px;font-weight:800;cursor:pointer;width:100%}
+.btn.green{background:#22c55e;color:#04150a}.btn.red{background:#ef4444;color:#fff}
+.btn.ghost{background:#12263f;color:#eef4ff;border:1px solid #2a4a73}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+input,select,textarea{width:100%;background:#07111f;color:#eef4ff;border:1px solid #2a4a73;border-radius:12px;padding:12px;margin:5px 0 10px}
+label{font-size:13px;color:#a9bcd6;font-weight:700}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(7,17,31,.97);border-top:1px solid #1d3a5f;display:flex;z-index:20}
+.tabs button{flex:1;background:none;border:0;color:#a9bcd6;padding:12px 2px;font-weight:800;font-size:13px;cursor:pointer}
+.tabs button.on{color:#f5c451}
+.warn{background:#3a2a08;border:1px solid #8a6d1f;border-radius:14px;padding:13px}
+.ok{background:#07301d;border:1px solid #166534;border-radius:14px;padding:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 5px;border-bottom:1px solid #1d3a5f;text-align:left;vertical-align:top}
+.chip{display:inline-block;background:#12263f;border:1px solid #2a4a73;border-radius:999px;padding:5px 10px;margin:3px;font-size:12px}
+details{background:#0a1626;border:1px solid #1d3a5f;border-radius:14px;padding:13px;margin:9px 0}
+summary{font-weight:800;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
