@@ -10,6 +10,8 @@ const COINS = [
 ];
 const FEE = 0.001;
 const KEY = "crypto-demo-practice-v1";
+const APP_VERSION = "1.3";
+const LIVE = "https://crypto-demo-practice.netlify.app";
 const money = (n) => "$" + Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2, minimumFractionDigits: 2 });
 const priceFmt = (n) => n >= 100 ? money(n) : "$" + Number(n).toFixed(n < 1 ? 4 : 2);
 
@@ -109,6 +111,7 @@ export default function DemoApp() {
   const [online, setOnline] = useState(true);
   const [msg, setMsg] = useState("");
   const [installEvt, setInstallEvt] = useState(null);
+  const [updateInfo, setUpdateInfo] = useState(null);
   const loaded = useRef(false);
 
   useEffect(() => {
@@ -118,7 +121,7 @@ export default function DemoApp() {
     } catch {}
     loaded.current = true;
     setOnline(navigator.onLine);
-    const on = () => setOnline(true), off = () => setOnline(false);
+    const on = () => { setOnline(true); checkForUpdate(); }, off = () => setOnline(false);
     window.addEventListener("online", on); window.addEventListener("offline", off);
     const bip = (e) => { e.preventDefault(); setInstallEvt(e); };
     window.addEventListener("beforeinstallprompt", bip);
@@ -126,6 +129,7 @@ export default function DemoApp() {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
     refreshPrices(false);
+    checkForUpdate();
     return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); window.removeEventListener("beforeinstallprompt", bip); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -137,6 +141,28 @@ export default function DemoApp() {
   const equity = useMemo(() => s.cash + Object.entries(s.holdings).reduce((a, [sym, h]) => a + h.qty * (s.prices[sym] || 0), 0), [s]);
   const holding = s.holdings[coin];
   const price = s.prices[coin] || 0;
+
+
+  async function checkForUpdate() {
+    if (!navigator.onLine) return;
+    try {
+      const r = await fetch(`${LIVE}/version.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (!j.version || j.version === APP_VERSION) return;
+      const isLiveSite = location.hostname === "crypto-demo-practice.netlify.app";
+      setUpdateInfo({ ...j, isLiveSite });
+      if (isLiveSite && !sessionStorage.getItem("crypto-auto-updated-" + j.version)) {
+        sessionStorage.setItem("crypto-auto-updated-" + j.version, "1");
+        if ("serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration().catch(() => null);
+          if (reg) await reg.update().catch(() => {});
+        }
+        setMsg(`Updating app to version ${j.version}… your fake money and journal stay saved.`);
+        setTimeout(() => location.reload(), 1500);
+      }
+    } catch {}
+  }
 
   async function refreshPrices(announce = true) {
     if (!navigator.onLine) { if (announce) setMsg("Offline: using saved prices. They do not move until internet returns."); return false; }
@@ -281,6 +307,11 @@ export default function DemoApp() {
         <b>{online ? "Online" : "Offline — practice with saved prices"}</b><br />
         <span className="small">{s.priceSource}{s.priceTime ? ` • saved ${new Date(s.priceTime).toLocaleString()}` : " • tap Refresh prices online"}</span>
       </div>
+      {updateInfo && <div className="warn" style={{marginTop:10}} role="status">
+        <b>⬆ Update available: version {updateInfo.version}</b> (you have {APP_VERSION})<br />
+        <span className="small">{updateInfo.isLiveSite ? "Updating automatically… your fake money and journal stay saved." : "Tap Update now to download the new app file, then tap it and Install. Your fake money and journal stay saved. Android asks permission — no app can replace itself silently."}</span>
+        {!updateInfo.isLiveSite && <button className="btn green" style={{marginTop:10}} onClick={() => window.open(updateInfo.apkUrl || `${LIVE}/crypto-demo-offline.apk`, "_blank")}>⬇ Update now — download new version</button>}
+      </div>}
       {msg && <div className="card" role="status">{msg}</div>}
 
       <section className="grid" style={{ marginTop: 12 }}>
@@ -359,7 +390,7 @@ export default function DemoApp() {
       <footer className="card">
         <b>⚠ Honest warning</b>
         <p className="muted small">Education only, not financial advice. Real crypto is risky and profit is never guaranteed. Never share password or seed phrase. Never trade money for food, rent, family, or business.</p>
-        <p className="small muted">Founder: Garang Gong Guet Garang • Sister app: <a href="https://the-real-paradigm.netlify.app">The Real Paradigm</a></p>
+        <p className="small muted">Version {APP_VERSION} • Founder: Garang Gong Guet Garang • Sister app: <a href="https://the-real-paradigm.netlify.app">The Real Paradigm</a></p>
       </footer>
 
       <nav className="tabs">
